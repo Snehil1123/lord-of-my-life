@@ -876,7 +876,7 @@ tr:hover .xbtn, .taskrow:hover .xbtn, .phaserow:hover .xbtn, .budgetrow:hover .x
 .calheadspacer{height:46px;}
 .calgutter{flex:none; width:52px;}
 .calhour{
-  height:44px; font-family:var(--font-mono); font-size:11px; color:var(--muted);
+  height:var(--hourpx, 44px); font-family:var(--font-mono); font-size:11px; color:var(--muted);
   text-align:right; padding-right:6px; transform:translateY(-6px);
 }
 .calday{flex:1 1 0; min-width:104px; border-left:1px solid var(--line-soft);}
@@ -892,7 +892,7 @@ tr:hover .xbtn, .taskrow:hover .xbtn, .phaserow:hover .xbtn, .budgetrow:hover .x
 }
 /* the hour rows are the click target for adding an event */
 .calslots{position:relative; cursor:copy;}
-.calslot{height:44px; border-bottom:1px solid var(--line-soft);}
+.calslot{height:var(--hourpx, 44px); border-bottom:1px solid var(--line-soft);}
 .calevent{
   position:absolute; left:2px; right:2px; z-index:2; overflow:hidden;
   background:var(--slate); color:#fff; border-radius:5px; padding:2px 5px;
@@ -926,9 +926,13 @@ tr:hover .xbtn, .taskrow:hover .xbtn, .phaserow:hover .xbtn, .budgetrow:hover .x
 }
 .calplan.break{border-color:var(--line); background:transparent;}
 .calplantxt{
-  display:block; font-size:11px; color:var(--ink); padding:1px 5px;
+  display:block; font-size:11px; line-height:1.3; color:var(--ink); padding:1px 5px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
+/* shorter than a line of text: smaller type set tight to the top, so the name
+   is still there to read rather than clipped to a smear */
+.calplan.tiny{min-height:14px;}
+.calplan.tiny .calplantxt{font-size:9.5px; line-height:1; padding:1px 5px 0;}
 /* pulled from elsewhere, so it reads as a mirror rather than something you own */
 .calevent.fromgoogle{border-left:3px solid rgba(255,255,255,.5);}
 .calduechip.allday{background:var(--teal);}
@@ -1283,7 +1287,7 @@ const fmtMin = (n) => fmtHM(minToTime(n));
 // a length of time, not a time of day: "25m", "1h", "1h 30m"
 const fmtDur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${Math.max(0, m)}m`);
 // the slice of the day the week grid draws; events outside it are clamped in
-const DAY_START = 7 * 60, DAY_END = 22 * 60;
+const DAY_START = 7 * 60, DAY_END = 24 * 60;
 const fmtMoney = (n) => n.toLocaleString(undefined, { style: "currency", currency: "USD" });
 // sessions needed for a task of this length, given the current focus-session length (data.settings.work)
 const estFor = (minutes, sessionMin) => Math.max(1, Math.ceil(minutes / sessionMin));
@@ -3431,6 +3435,13 @@ function useGoogleCalendar(now) {
 }
 
 const CAL_SPAN = DAY_END - DAY_START;
+/* An hour's height. The week grid has seven columns to fit and stays compact; the
+   Today panel is one column, so it spends the room on height instead and short
+   items get space to show their names. Published as --hourpx on the column, so
+   the CSS and the short/tiny cut-offs below read the same number. */
+const HOUR_PX = { week: 44, panel: 72 };
+// drags stop a snap short of midnight: an end of 24:00 is stored as "00:00", before the start
+const EDIT_END = DAY_END - 15;
 const CAL_HOURS = Array.from({ length: CAL_SPAN / 60 + 1 }, (_, i) => DAY_START + i * 60);
 const minsOf = (d) => d.getHours() * 60 + d.getMinutes();
 // null for anything wholly outside the drawn window, so a late-running plan
@@ -3505,13 +3516,13 @@ function useCalDrag(setData, onCreated) {
     }
     if (cur.kind === "move") {
       const dur = cur.endMin - cur.startMin;
-      const startMin = Math.max(DAY_START, Math.min(DAY_END - dur, snapMin(p.mins - cur.grab)));
+      const startMin = Math.max(DAY_START, Math.min(EDIT_END - dur, snapMin(p.mins - cur.grab)));
       return { ...cur, dayKey: p.dayKey, startMin, endMin: startMin + dur };
     }
     if (cur.kind === "top") {
       return { ...cur, startMin: Math.max(DAY_START, Math.min(cur.endMin - CAL_SNAP, snapMin(p.mins))) };
     }
-    return { ...cur, endMin: Math.min(DAY_END, Math.max(cur.startMin + CAL_SNAP, snapMin(p.mins))) };
+    return { ...cur, endMin: Math.min(EDIT_END, Math.max(cur.startMin + CAL_SNAP, snapMin(p.mins))) };
   };
   const same = (a, b) => a.dayKey === b.dayKey && a.startMin === b.startMin && a.endMin === b.endMin;
 
@@ -3547,7 +3558,7 @@ function useCalDrag(setData, onCreated) {
       }
       if (cur.kind === "create") {
         // a click that never moved is a click: give it the hour a click used to
-        const startMin = cur.moved ? cur.startMin : Math.min(DAY_END - 60, cur.startMin);
+        const startMin = cur.moved ? cur.startMin : Math.min(EDIT_END - 60, cur.startMin);
         const endMin = cur.moved ? cur.endMin : startMin + 60;
         onCreated({ dayKey: cur.dayKey, startMin, endMin });
       } else if (cur.moved) {
@@ -3585,6 +3596,8 @@ function useCalDrag(setData, onCreated) {
 }
 
 function CalendarDay({ day, data, events, plan, now, onDelEvent, compact, drag, draft }) {
+  const hourPx = compact ? HOUR_PX.panel : HOUR_PX.week;
+  const px = (mins) => (mins * hourPx) / 60;
   const key = dateKey(day);
   const cats = allCats(data);
   const dayEvents = events.filter((e) => e.date === key && !e.allDay);
@@ -3607,8 +3620,10 @@ function CalendarDay({ day, data, events, plan, now, onDelEvent, compact, drag, 
         const box = placeIn(from, to);
         if (!box) return null;
         const over = b.type === "task" && collides(from, to);
+        // under a line of text plus its borders; a few minutes still gets a sliver tall enough to label
+        const tiny = px(to - from) < 22;
         return (
-          <div key={i} className={`calplan ${b.type} ${over ? "over" : ""}`} style={box}
+          <div key={i} className={`calplan ${b.type} ${over ? "over" : ""} ${tiny ? "tiny" : ""}`} style={box}
             title={b.type !== "task"
               ? (b.long ? "long break" : "break")
               : b.parts > 1
@@ -3623,9 +3638,9 @@ function CalendarDay({ day, data, events, plan, now, onDelEvent, compact, drag, 
         const box = placeIn(timeToMin(ev.start), timeToMin(ev.end));
         if (!box) return null;
         const cat = cats.find((c) => c.id === ev.cat);
-        // 44px an hour, and two stacked lines need about 31px of it
+        // two stacked lines need about 31px, however tall this column's hours are
         const mins = timeToMin(ev.end) - timeToMin(ev.start);
-        const short = mins < 45;
+        const short = px(mins) < 31;
         // Google's events are a mirror of somewhere else and can't be edited here
         const movable = drag && ev.source !== "google";
         // below half an hour the two grips would cover the whole block and leave
@@ -3906,7 +3921,7 @@ function CalendarPanel({ data, setData, events, now, plan, setWidth, onClose }) 
         <button className="btn ghost aimini" onClick={onClose} title="Close panel">✕</button>
       </div>
       <div className="calpanelscroll" ref={scrollRef}>
-        <div className="calpanelday">
+        <div className="calpanelday" style={{ "--hourpx": `${HOUR_PX.panel}px` }}>
           <CalHours />
           <div className="calday">
             <CalendarDay day={now} data={data} events={shown} plan={plan} now={now} compact

@@ -377,11 +377,21 @@ are deliberately not built yet.
     but it is **required**: without it the token exchange fails with
     "client_secret is missing". `explain()` catches exactly that case, and only
     when no secret was sent, so a genuinely wrong secret still reports as itself.
-- **A short event lays out as a row, not a stack.** An hour is one 44px slot, so
-  a 15-minute booking is 11px and a single title line is already 14px before
-  padding — stacked, both lines were clipped to an unreadable smear. Under 45
-  minutes (the height two lines need) the title and the length sit side by side
-  on one line instead.
+- **The two views draw an hour at different heights** (`HOUR_PX`): 44px in the
+  week grid, which has seven columns to fit, and 72px in the Today panel, which
+  is one column and spends the room on height so short items keep their names.
+  The panel publishes it as `--hourpx`, which `.calslot` and `.calhour` read, and
+  `CalendarDay` derives its cut-offs from the same number in pixels, never in
+  minutes. Both views run from `DAY_START` (7am) to midnight; drags stop at
+  `EDIT_END` (11:45pm), because an end of 24:00 is stored as `"00:00"` — before
+  the start.
+- **A planned block too short for a line of text is `.tiny`** (under 22px): smaller
+  type set tight to the top, and a 14px floor so even a five-minute item has a
+  sliver tall enough to label.
+- **A short event lays out as a row, not a stack.** In the week grid a 15-minute
+  booking is 11px and a single title line is already 14px before padding —
+  stacked, both lines were clipped to an unreadable smear. Below 31px (the height
+  two lines need) the title and the length sit side by side on one line instead.
   - Such a block shows **its duration, not its span**: "09:00-09:10" takes two
     thirds of a day column and leaves four characters for the name, while the
     start time is already what the block's position says. Measured, this took the
