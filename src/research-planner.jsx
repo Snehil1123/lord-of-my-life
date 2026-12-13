@@ -24,10 +24,10 @@ const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@400;700&family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cinzel:wght@400;600;700;800&family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Grenze+Gotisch:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400..700&family=Marcellus&family=Space+Mono:wght@400;700&family=Spectral:wght@400;500;600;700&family=Uncial+Antiqua&family=Vollkorn:wght@400;600;700&display=swap');
 
 :root{
-  --paper:#171C18; --card:#1E2420; --ink:#E8ECE6; --muted:#8DA091;
-  --line:#333F36; --line-soft:#262E28;
-  --pine:#57B08A; --pine-soft:#1E3329;
-  --tomato:#FF6E4A; --tomato-soft:#3B2018;
+  --paper:#141416; --card:#1C1C1F; --ink:#ECECEE; --muted:#9A9AA2;
+  --line:#34343A; --line-soft:#26262B;
+  --pine:#57B08A; --pine-soft:#1C2E25;
+  --tomato:#FF6E4A; --tomato-soft:#36201B;
   --amber:#E0AC5C; --slate:#7C93BE; --plum:#B084A8; --teal:#4FB0A6;
   --font-display:'Bricolage Grotesque',sans-serif;
   --font-body:'Inter',system-ui,sans-serif;

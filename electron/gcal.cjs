@@ -71,9 +71,9 @@ async function connect({ clientId, clientSecret, openUrl, store }) {
       const error = url.searchParams.get("error");
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end(`<!doctype html><meta charset="utf-8"><title>Lord of My Life</title>
-        <body style="font-family:system-ui;background:#171C18;color:#E8ECE6;display:grid;place-items:center;height:100vh;margin:0">
+        <body style="font-family:system-ui;background:#141416;color:#ECECEE;display:grid;place-items:center;height:100vh;margin:0">
         <div style="text-align:center"><h2>${error ? "Not connected" : "Calendar connected"}</h2>
-        <p style="color:#8DA091">${error || "You can close this tab and go back to the app."}</p></div></body>`);
+        <p style="color:#9A9AA2">${error || "You can close this tab and go back to the app."}</p></div></body>`);
       server.close();
       error ? reject(new Error(error)) : code ? resolve(code) : reject(new Error("No authorization code came back."));
     });

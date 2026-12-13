@@ -1130,7 +1130,7 @@ realtime subscription).
 ## Theming
 
 Two themes: `dark` (default — modern, Inter/Bricolage Grotesque/IBM Plex
-Mono, forest-and-tomato palette) and `fantasy` (a leather-and-candlelight
+Mono, neutral graphite greys with pine-and-tomato accents — deliberately untinted, so the greens are only ever the accent) and `fantasy` (a leather-and-candlelight
 "grimoire" look — Cinzel/EB Garamond/Space Mono, deep brown with gold/
 burgundy/moss accents). The active theme is `useState` in `LordOfMyLife`,
 persisted to `localStorage` under `lordofmylife:theme` (a separate key from
